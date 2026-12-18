@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Cookie Box</title>
+  <meta name="description" content="Vote for your favorite holiday cookies, play the cookie game, and write to Santa.">
+  <meta name="theme-color" content="#8e1b1b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍪</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a href="#home" class="brand"><span class="brand-cookie">🍪</span> <span id="site-title">The Cookie Box</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="#vote" data-nav="vote">Vote</a>
+      <a href="#results" data-nav="results">Results</a>
+      <a href="#game" data-nav="game">Cookie Game</a>
+      <a href="#santa" data-nav="santa">Letter to Santa</a>
+    </nav>
+  </header>
+  <div class="lights" aria-hidden="true"></div>
+
+  <div id="demo-banner" class="demo-banner" hidden>
+    🎄 Demo mode: everything saves only on this device until the Google Sheet is connected.
+  </div>
+
+  <main>
+    <!-- ===================== HOME ===================== -->
+    <section id="page-home" class="page">
+      <div class="hero card">
+        <div class="hero-wreath" aria-hidden="true">🎄</div>
+        <h1>Merry Cookie-mas!</h1>
+        <p class="hero-sub">Thanks for snacking on <span class="baker-name">Tyler</span>'s <span class="year">2026</span> Cookie Box. Pick your favorites, chase the cookie high score, and tell Santa what to bake next.</p>
+        <a class="btn btn-big" href="#vote">🗳️ Vote for your top 3</a>
+      </div>
+      <div class="tiles">
+        <a class="tile card" href="#results"><span class="tile-ico">📊</span><b>Live Results</b><small>See which cookie is winning</small></a>
+        <a class="tile card" href="#game"><span class="tile-ico">😋</span><b>Eat Every Cookie</b><small>A silly idle game</small></a>
+        <a class="tile card" href="#santa"><span class="tile-ico">✉️</span><b>Dear Santa…</b><small>Request a cookie for next year</small></a>
+      </div>
+    </section>
+
+    <!-- ===================== VOTE ===================== -->
+    <section id="page-vote" class="page" hidden>
+      <div class="card">
+        <h2>🗳️ Pick Your Top 3</h2>
+        <p class="hint">Tap cookies in order: first tap is your <b>#1</b>, then <b>#2</b>, then <b>#3</b>. Tap again to un-pick.</p>
+        <div class="picks" id="vote-picks" aria-live="polite"></div>
+        <div class="cookie-grid" id="cookie-grid"></div>
+        <label class="field">
+          <span>Your name <small>(optional, just for Tyler's curiosity)</small></span>
+          <input type="text" id="voter-name" maxlength="40" autocomplete="name" placeholder="Buddy the Elf">
+        </label>
+        <button class="btn btn-big" id="vote-submit" disabled>Send my vote 🎁</button>
+        <p class="form-msg" id="vote-msg" role="status"></p>
+      </div>
+    </section>
+
+    <!-- ===================== RESULTS ===================== -->
+    <section id="page-results" class="page" hidden>
+      <div class="card">
+        <div class="results-head">
+          <h2>📊 Cookie Leaderboard</h2>
+          <label class="year-pick">Year <select id="results-year"></select></label>
+        </div>
+        <p class="hint">🥇 #1 pick = <b class="pts1">5</b> pts · 🥈 #2 = <b class="pts2">3</b> pts · 🥉 #3 = <b class="pts3">1</b> pt. Tap a bar for the details.</p>
+        <div class="seg-toggle" role="tablist">
+          <button class="on" data-view="points" role="tab" aria-selected="true">Total points</button>
+          <button data-view="firsts" role="tab" aria-selected="false">#1 votes</button>
+          <button data-view="table" role="tab" aria-selected="false">Table</button>
+        </div>
+        <div class="legend" id="results-legend"></div>
+        <div id="chart" class="chart" aria-live="polite"></div>
+        <div id="chart-tip" class="chart-tip" hidden></div>
+        <p class="results-foot" id="results-foot"></p>
+      </div>
+    </section>
+
+    <!-- ===================== GAME ===================== -->
+    <section id="page-game" class="page" hidden>
+      <div class="game-layout">
+        <div class="card game-main">
+          <div id="game-start" class="game-start">
+            <h2>😋 Eat Every Cookie on Earth</h2>
+            <p>You are one ordinary human with an extraordinary goal: eat <b>every single cookie on the planet</b>. Bakers won't stop baking. Neither will you.</p>
+            <label class="field"><span>Your cookie-eater name</span>
+              <input id="player-name" maxlength="24" placeholder="Cookie Monster Jr.">
+            </label>
+            <button class="btn btn-big" id="game-begin">Start munching 🍪</button>
+          </div>
+
+          <div id="game-play" hidden>
+            <div class="game-top">
+              <div><span class="lbl">Day</span><b id="g-day">1</b></div>
+              <div><span class="lbl">Crumbs</span><b id="g-crumbs">0</b></div>
+              <div><span class="lbl">Eats / day</span><b id="g-rate">10</b></div>
+            </div>
+            <div class="day-bar"><div id="g-daybar"></div></div>
+            <p class="g-title" id="g-title">Cookie Nibbler</p>
+
+            <div class="big-cookie-wrap">
+              <button id="big-cookie" class="big-cookie" aria-label="Eat a cookie">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="dough" cx="45%" cy="40%" r="60%">
+                      <stop offset="0%" stop-color="#f3c37a"/><stop offset="70%" stop-color="#d99a4a"/><stop offset="100%" stop-color="#b8752f"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="100" cy="100" r="96" fill="url(#dough)"/>
+                  <g fill="#4a2a17">
+                    <ellipse cx="62" cy="58" rx="10" ry="8"/><ellipse cx="128" cy="48" rx="8" ry="7"/>
+                    <ellipse cx="150" cy="96" rx="11" ry="8"/><ellipse cx="96" cy="92" rx="9" ry="8"/>
+                    <ellipse cx="52" cy="118" rx="9" ry="9"/><ellipse cx="108" cy="146" rx="11" ry="8"/>
+                    <ellipse cx="150" cy="144" rx="8" ry="7"/><ellipse cx="72" cy="160" rx="7" ry="6"/>
+                    <ellipse cx="34" cy="84" rx="6" ry="5"/><ellipse cx="170" cy="70" rx="6" ry="5"/>
+                  </g>
+                  <!-- the "eaten" wedge: drawn by game.js -->
+                  <path id="eaten-wedge" d="" fill="#f6ead2" stroke="#e3cfa8" stroke-width="1.5"/>
+                  <circle cx="100" cy="100" r="96" fill="none" stroke="#c9a86f" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>
+                </svg>
+                <span class="cookie-count"><b id="g-remaining">0</b><small>cookies left on Earth</small></span>
+              </button>
+              <p class="pct-line"><b id="g-pct">0%</b> of the world's cookies eaten</p>
+              <div id="float-layer" class="float-layer"></div>
+            </div>
+
+            <div class="ticker" aria-live="polite"><span id="g-news">Breaking: local human vows to eat all cookies. Bakers unconcerned.</span></div>
+
+            <div class="shop">
+              <div class="shop-tabs">
+                <button class="on" data-shop="helpers">Cookie Crew</button>
+                <button data-shop="upgrades">Upgrades</button>
+                <button data-shop="trophies">Trophies</button>
+              </div>
+              <div id="shop-list" class="shop-list"></div>
+            </div>
+            <p class="game-actions"><button class="link-btn" id="game-reset">Start over</button></p>
+          </div>
+        </div>
+
+        <aside class="card game-side">
+          <h3>🏆 The Hall of Hungry</h3>
+          <p class="hint">Every cookie-eater who's played, live.</p>
+          <ol id="players" class="players"></ol>
+        </aside>
+      </div>
+      <button id="golden-ginger" class="golden-ginger" hidden aria-label="Catch the golden gingerbread!">🍪</button>
+    </section>
+
+    <!-- ===================== SANTA ===================== -->
+    <section id="page-santa" class="page" hidden>
+      <div class="card santa-card">
+        <h2>✉️ Request a Cookie from Santa</h2>
+        <p class="hint">What should be in next year's box? Write Santa a letter.</p>
+        <div class="santa-stage">
+          <div class="letter" id="letter">
+            <div class="fold fold-top"><div class="fold-face"></div></div>
+            <div class="fold fold-mid">
+              <p class="letter-dear">Dear Santa,</p>
+              <textarea id="letter-text" maxlength="600" rows="5" placeholder="Next year I would love a cookie that tastes like…"></textarea>
+            </div>
+            <div class="fold fold-bot"><div class="fold-face">
+              <label class="letter-from">Love, <input id="letter-name" maxlength="40" placeholder="your name"></label>
+            </div></div>
+          </div>
+          <div class="mailbox" id="mailbox" aria-hidden="true">
+            <div class="mb-flag" id="mb-flag"></div>
+            <div class="mb-body"><div class="mb-slot"></div><span class="mb-label">SANTA</span><span class="mb-sub">North Pole Mail</span></div>
+            <div class="mb-post"></div>
+          </div>
+        </div>
+        <button class="btn btn-big" id="letter-send">Send to the North Pole 🎅</button>
+        <p class="form-msg" id="letter-msg" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="#home" data-nav="home"><span>🏠</span>Home</a>
+    <a href="#vote" data-nav="vote"><span>🗳️</span>Vote</a>
+    <a href="#results" data-nav="results"><span>📊</span>Results</a>
+    <a href="#game" data-nav="game"><span>😋</span>Game</a>
+    <a href="#santa" data-nav="santa"><span>✉️</span>Santa</a>
+  </nav>
+
+  <footer class="site-footer">Baked with love &amp; butter · <span class="year">2026</span></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/vote.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/santa.js"></script>
+</body>
+</html>
