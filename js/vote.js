@@ -14,7 +14,7 @@
       const r = picks.indexOf(c.id);
       return `<button class="cookie-card ${r >= 0 ? "rank-" + (r + 1) : ""}" data-id="${esc(c.id)}" aria-pressed="${r >= 0}">
         ${r >= 0 ? `<span class="badge">#${r + 1}</span>` : ""}
-        <span class="c-emoji">${c.emoji || "🍪"}</span>
+        <span class="c-art">${CookieArt.svg(CookieArt.artFor(c), { size: 58, anim: r >= 0 })}</span>
         <span class="c-name">${esc(c.name)}</span>
         <span class="c-blurb">${esc(c.blurb || "")}</span>
       </button>`;

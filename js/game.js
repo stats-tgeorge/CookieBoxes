@@ -120,8 +120,15 @@
     return {
       v: 1, name, world, moonBonus, day: 1, dayT: 0, crumbs: 0, totalEaten: 0, lifetime: 0,
       remaining: W.start, start: W.start, helpers: {}, upgrades: [], trophies: [], buffs: [],
-      taps: 0, golden: 0, frenzy: null, wonDays: [], started: Date.now(), lastSeen: Date.now(),
+      taps: 0, golden: 0, frenzy: null, wonDays: [], started: Date.now(), lastSeen: Date.now(), cookieId: pickCookieId(),
     };
+  }
+  // Each game (and each new world) is played with one of this year's menu cookies.
+  function pickCookieId(not) {
+    const list = (typeof window !== "undefined" && window.COOKIE_CONFIG && window.COOKIE_CONFIG.cookies) || [];
+    const pool = list.filter(c => c.id !== not);
+    const pick = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length || list.length))];
+    return pick ? pick.id : null;
   }
   function fxProduct(s, key) {
     return s.upgrades.reduce((m, id) => {
@@ -251,10 +258,25 @@
   }
 
   // ---- giant cookie pie ----
+  let drawnCookie = null;
+  function drawCookie() {
+    let c = CB.cookieById(s.cookieId);
+    if (!c) { s.cookieId = pickCookieId(); c = CB.cookieById(s.cookieId); }
+    const kind = CookieArt.artFor(c);
+    if (drawnCookie === kind + s.cookieId) return;
+    drawnCookie = kind + s.cookieId;
+    $("#big-cookie-svg").innerHTML = `<defs><mask id="cookie-mask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="240">${CookieArt.shape(kind, "#fff")}</mask></defs>
+      <g class="cookie-art animated" style="overflow:visible"><g class="cookie-body">${CookieArt.body(kind)}
+      <path id="eaten-wedge" d="" fill="#fbf3e2" opacity=".93" mask="url(#cookie-mask)"/></g></g>`;
+    $("#big-cookie-svg").classList.add("cookie-art", "animated");
+    $("#g-cookie-name").textContent = c ? `Today's cookie: ${c.name}` : "";
+    $("#big-cookie").setAttribute("aria-label", `Eat a ${c ? c.name : "cookie"}`);
+  }
+
   function wedgePath(frac) {
     if (frac <= 0) return "";
-    if (frac >= 0.9999) return "M100,100 m-97,0 a97,97 0 1,0 194,0 a97,97 0 1,0 -194,0";
-    const a = frac * Math.PI * 2, r = 97;
+    if (frac >= 0.9999) return "M-20,-20 H220 V220 H-20 Z";
+    const a = frac * Math.PI * 2, r = 150;
     const x = 100 + r * Math.sin(a), y = 100 - r * Math.cos(a);
     return `M100,100 L100,${100 - r} A${r},${r} 0 ${frac > 0.5 ? 1 : 0},1 ${x.toFixed(2)},${y.toFixed(2)} Z`;
   }
@@ -273,17 +295,34 @@
     setTimeout(() => f.remove(), 1000);
   }
 
+  function crumbs(x, y) {
+    const layer = $("#float-layer"), colors = ["#c98a45", "#8a5428", "#e8b874", "#fff3d6"];
+    for (let i = 0; i < 6; i++) {
+      const c = document.createElement("span");
+      c.className = "crumb";
+      c.style.left = x + "px"; c.style.top = y + "px"; c.style.background = colors[i % 4];
+      c.style.setProperty("--dx", (Math.random() * 90 - 45) + "px");
+      c.style.setProperty("--dy", (Math.random() * 60 + 20) + "px");
+      layer.appendChild(c);
+      setTimeout(() => c.remove(), 700);
+    }
+  }
+
   function render() {
     const W = worldOf(s);
     $("#g-day").textContent = fmt(s.day);
     $("#g-crumbs").textContent = fmt(s.crumbs);
+    $("#g-wallet").textContent = fmtLong(s.crumbs);
+    $("#g-remaining-m").textContent = fmt(s.remaining);
+    $("#g-left-lbl").textContent = `Left on ${W.name.replace(/^the /, "")}`;
     $("#g-rate").textContent = fmt(totalRate(s));
     $("#g-remaining").textContent = fmtLong(s.remaining);
     $(".cookie-count small").textContent = `cookies left on ${W.name}`;
     const pct = pctEaten(s);
-    $("#g-pct").textContent = (pct <= 0 ? "0" : pct < 1 ? pct.toPrecision(2) : pct.toFixed(2)) + "%";
-    $(".pct-line").lastChild.textContent = ` of ${W.name}'s cookies eaten ${W.icon}`;
+    $("#g-pct").textContent = pct <= 0 ? "0%" : pct < 1e-6 ? "<0.000001%" : pct < 1 ? pct.toFixed(Math.ceil(-Math.log10(pct)) + 1) + "%" : pct.toFixed(2) + "%";
+    $("#g-pct-txt").textContent = ` of ${W.name}'s cookies eaten ${W.icon}`;
     $("#g-title").textContent = titleOf(s) + (s.buffs.length || (s.frenzy && s.frenzy.until > Date.now()) ? " 🔥" : "");
+    drawCookie();
     $("#eaten-wedge").setAttribute("d", wedgePath(pctEaten(s) / 100));
     $("#g-daybar").style.width = (s.dayT / dayLength(s)) * 100 + "%";
     renderShop();
@@ -364,7 +403,9 @@
     $("#go-next", o).onclick = () => {
       const nextWorld = nextW ? s.world + 1 : 0;
       const keep = { lifetime: s.lifetime + s.totalEaten, trophies: s.trophies, golden: s.golden, taps: s.taps };
+      const lastCookie = s.cookieId;
       s = Object.assign(freshState(s.name, nextWorld, nextWorld * 1.5), keep);
+      s.cookieId = pickCookieId(lastCookie);
       // every world you clear gives a permanent bonus ("Moon Milk")
       news(`🚀 Welcome to ${worldOf(s).name}! Your legendary appetite gives you a permanent ×${(1 + s.moonBonus).toFixed(1)} bonus.`);
       o.remove(); save(); pushRemote(true); renderShop(true);
@@ -408,6 +449,7 @@
     const x = (e.clientX || r.left + r.width / 2) - wrap.left - 10 + (Math.random() * 30 - 15);
     const y = (e.clientY || r.top + r.height / 2) - wrap.top - 20;
     floater("+" + fmt(v), x, y);
+    crumbs(x + 10, y + 20);
     const b = e.currentTarget;
     b.classList.remove("crunch"); void b.offsetWidth; b.classList.add("crunch");
     if (s.taps % 50 === 0) checkTrophies();
@@ -428,7 +470,8 @@
     if (u && !s.upgrades.includes(u.id) && s.crumbs >= u.cost) {
       s.crumbs -= u.cost; s.upgrades.push(u.id); news(`${u.icon} Upgrade: ${u.name}! ${u.desc}`);
     }
-    checkTrophies(); save(); renderShop(true);
+    const w = $(".wallet"); w.classList.remove("bump"); void w.offsetWidth; w.classList.add("bump");
+    checkTrophies(); save(); render(); renderShop(true);
   });
 
   $$(".shop-tabs button").forEach(b => b.addEventListener("click", () => {
@@ -471,6 +514,15 @@
     $("#player-name").value = s.name;
     s = null;
     $("#game-start").hidden = false; $("#game-play").hidden = true;
+  });
+
+  $("#game-save").addEventListener("click", () => {
+    if (!s) return;
+    save(); pushRemote(true);
+    const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    $("#game-save").textContent = "✅ Saved!";
+    $("#save-note").textContent = `Saved at ${t}. It also saves itself as you play.`;
+    setTimeout(() => ($("#game-save").textContent = "💾 Save game"), 2000);
   });
 
   addEventListener("visibilitychange", () => { if (document.hidden) save(); else if (s) s.lastSeen = Date.now(); });

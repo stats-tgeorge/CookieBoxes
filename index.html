@@ -54,7 +54,7 @@
         <div class="picks" id="vote-picks" aria-live="polite"></div>
         <div class="cookie-grid" id="cookie-grid"></div>
         <label class="field">
-          <span>Your name <small>(optional, just for Tyler's curiosity)</small></span>
+          <span>Your name <small>(optional, just for <span class="baker-name">Tyler</span>'s curiosity)</small></span>
           <input type="text" id="voter-name" maxlength="40" autocomplete="name" placeholder="Buddy the Elf">
         </label>
         <button class="btn btn-big" id="vote-submit" disabled>Send my vote 🎁</button>
@@ -84,64 +84,59 @@
 
     <!-- ===================== GAME ===================== -->
     <section id="page-game" class="page" hidden>
-      <div class="game-layout">
+      <div id="game-start" class="card game-start">
+        <h2>😋 Eat Every Cookie on Earth</h2>
+        <p>You are one ordinary human with an extraordinary goal: eat <b>every single cookie on the planet</b>. Bakers won't stop baking. Neither will you.</p>
+        <label class="field"><span>Your cookie-eater name</span>
+          <input id="player-name" maxlength="24" placeholder="Cookie Monster Jr.">
+        </label>
+        <button class="btn btn-big" id="game-begin">Start munching 🍪</button>
+      </div>
+
+      <div class="game-layout" id="game-play" hidden>
+        <!-- the cookie: center on desktop, pinned to the top on phones -->
         <div class="card game-main">
-          <div id="game-start" class="game-start">
-            <h2>😋 Eat Every Cookie on Earth</h2>
-            <p>You are one ordinary human with an extraordinary goal: eat <b>every single cookie on the planet</b>. Bakers won't stop baking. Neither will you.</p>
-            <label class="field"><span>Your cookie-eater name</span>
-              <input id="player-name" maxlength="24" placeholder="Cookie Monster Jr.">
-            </label>
-            <button class="btn btn-big" id="game-begin">Start munching 🍪</button>
+          <div class="stats-col">
+          <div class="game-top">
+            <div><span class="lbl">Day</span><b id="g-day">1</b></div>
+            <div class="wallet-mini"><span class="lbl">🍪 To spend</span><b id="g-crumbs">0</b></div>
+            <div><span class="lbl">Eats / day</span><b id="g-rate">10</b></div>
+            <div class="left-mobile"><span class="lbl" id="g-left-lbl">Left on Earth</span><b id="g-remaining-m">0</b></div>
+          </div>
+          <div class="day-bar"><div id="g-daybar"></div></div>
+          <p class="g-title" id="g-title">Cookie Nibbler</p>
           </div>
 
-          <div id="game-play" hidden>
-            <div class="game-top">
-              <div><span class="lbl">Day</span><b id="g-day">1</b></div>
-              <div><span class="lbl">Crumbs</span><b id="g-crumbs">0</b></div>
-              <div><span class="lbl">Eats / day</span><b id="g-rate">10</b></div>
-            </div>
-            <div class="day-bar"><div id="g-daybar"></div></div>
-            <p class="g-title" id="g-title">Cookie Nibbler</p>
-
-            <div class="big-cookie-wrap">
-              <button id="big-cookie" class="big-cookie" aria-label="Eat a cookie">
-                <svg viewBox="0 0 200 200" aria-hidden="true">
-                  <defs>
-                    <radialGradient id="dough" cx="45%" cy="40%" r="60%">
-                      <stop offset="0%" stop-color="#f3c37a"/><stop offset="70%" stop-color="#d99a4a"/><stop offset="100%" stop-color="#b8752f"/>
-                    </radialGradient>
-                  </defs>
-                  <circle cx="100" cy="100" r="96" fill="url(#dough)"/>
-                  <g fill="#4a2a17">
-                    <ellipse cx="62" cy="58" rx="10" ry="8"/><ellipse cx="128" cy="48" rx="8" ry="7"/>
-                    <ellipse cx="150" cy="96" rx="11" ry="8"/><ellipse cx="96" cy="92" rx="9" ry="8"/>
-                    <ellipse cx="52" cy="118" rx="9" ry="9"/><ellipse cx="108" cy="146" rx="11" ry="8"/>
-                    <ellipse cx="150" cy="144" rx="8" ry="7"/><ellipse cx="72" cy="160" rx="7" ry="6"/>
-                    <ellipse cx="34" cy="84" rx="6" ry="5"/><ellipse cx="170" cy="70" rx="6" ry="5"/>
-                  </g>
-                  <!-- the "eaten" wedge: drawn by game.js -->
-                  <path id="eaten-wedge" d="" fill="#f6ead2" stroke="#e3cfa8" stroke-width="1.5"/>
-                  <circle cx="100" cy="100" r="96" fill="none" stroke="#c9a86f" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>
-                </svg>
-                <span class="cookie-count"><b id="g-remaining">0</b><small>cookies left on Earth</small></span>
-              </button>
-              <p class="pct-line"><b id="g-pct">0%</b> of the world's cookies eaten</p>
-              <div id="float-layer" class="float-layer"></div>
-            </div>
-
-            <div class="ticker" aria-live="polite"><span id="g-news">Breaking: local human vows to eat all cookies. Bakers unconcerned.</span></div>
-
-            <div class="shop">
-              <div class="shop-tabs">
-                <button class="on" data-shop="helpers">Cookie Crew</button>
-                <button data-shop="upgrades">Upgrades</button>
-                <button data-shop="trophies">Trophies</button>
-              </div>
-              <div id="shop-list" class="shop-list"></div>
-            </div>
-            <p class="game-actions"><button class="link-btn" id="game-reset">Start over</button></p>
+          <div class="big-cookie-wrap">
+            <button id="big-cookie" class="big-cookie" aria-label="Eat a cookie">
+              <svg id="big-cookie-svg" viewBox="-12 -12 224 224" aria-hidden="true"></svg>
+              <span class="cookie-count"><b id="g-remaining">0</b><small>cookies left on Earth</small></span>
+            </button>
+            <p class="pct-line"><b id="g-pct">0%</b><span id="g-pct-txt"> of Earth's cookies eaten</span></p>
+            <p class="todays-cookie" id="g-cookie-name"></p>
+            <div id="float-layer" class="float-layer"></div>
           </div>
+
+          <div class="ticker" aria-live="polite"><span id="g-news">Breaking: local human vows to eat all cookies. Bakers unconcerned.</span></div>
+          <div class="game-actions">
+            <button class="btn btn-green btn-small" id="game-save">💾 Save game</button>
+            <span class="save-note" id="save-note">Also saves itself every few seconds</span>
+            <button class="link-btn" id="game-reset">Start over</button>
+          </div>
+        </div>
+
+        <!-- the shop: left on desktop, under the cookie on phones -->
+        <div class="card shop">
+          <div class="wallet" aria-live="polite">
+            <span class="wallet-ico">🍪</span>
+            <div><b id="g-wallet">0</b><small>cookies eaten, ready to spend</small></div>
+          </div>
+          <div class="shop-tabs">
+            <button class="on" data-shop="helpers">Cookie Crew</button>
+            <button data-shop="upgrades">Upgrades</button>
+            <button data-shop="trophies">Trophies</button>
+          </div>
+          <div id="shop-list" class="shop-list"></div>
         </div>
 
         <aside class="card game-side">
@@ -192,6 +187,7 @@
   <footer class="site-footer">Baked with love &amp; butter · <span class="year">2026</span></footer>
 
   <script src="js/config.js"></script>
+  <script src="js/cookie-art.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
   <script src="js/vote.js"></script>

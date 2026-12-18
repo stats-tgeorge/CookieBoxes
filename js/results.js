@@ -21,7 +21,8 @@
       if (!id) return null;
       if (!map.has(id)) {
         const c = CB.cookieById(id);
-        map.set(id, { id, name: c ? c.name : (fallback || id), emoji: c ? c.emoji : "🍪", counts: [0, 0, 0] });
+        const art = CookieArt.svg(CookieArt.artFor(c || { name: fallback || id }), { size: 22 });
+        map.set(id, { id, name: c ? c.name : (fallback || id), emoji: art, counts: [0, 0, 0] });
       }
       return map.get(id);
     };

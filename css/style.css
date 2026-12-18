@@ -175,7 +175,10 @@ table.res-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .res-table th { font-size: .8rem; color: var(--ink-soft); }
 
 /* ---------- game ---------- */
-.game-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.game-layout { display: grid; grid-template-columns: 1fr; grid-template-areas: "main" "shop" "side"; gap: 14px; align-items: start; }
+.game-main { grid-area: main; }
+.shop { grid-area: shop; }
+.game-side { grid-area: side; }
 .game-layout .card { margin: 0; }
 .game-start { text-align: center; }
 .game-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
@@ -187,11 +190,11 @@ table.res-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .g-title { text-align: center; font-family: "Mountains of Christmas", cursive; font-size: 1.5rem; color: var(--green); margin: 6px 0 0; }
 .big-cookie-wrap { position: relative; text-align: center; padding: 8px 0; }
 .big-cookie {
-  position: relative; width: min(78vw, 300px); aspect-ratio: 1; border: 0; padding: 0; background: none; cursor: pointer;
-  border-radius: 50%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); transition: transform .06s; -webkit-tap-highlight-color: transparent;
+  position: relative; width: min(78vw, 320px); aspect-ratio: 1; border: 0; padding: 0; background: none; cursor: pointer;
+  border-radius: 50%; transition: transform .06s; -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.big-cookie svg { width: 100%; height: 100%; display: block; }
+.big-cookie svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .big-cookie:active { transform: scale(.94); }
 .big-cookie.crunch { animation: crunch .18s; }
 @keyframes crunch { 40% { transform: scale(.92) rotate(-3deg); } }
@@ -229,7 +232,67 @@ table.res-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .trophy.no { opacity: .4; filter: grayscale(1); }
 .trophy b { display: block; }
 .trophy small { color: var(--ink-soft); }
-.game-actions { text-align: center; margin: 12px 0 0; }
+.game-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 0; }
+.btn-small { padding: 8px 16px; font-size: .9rem; }
+.save-note { font-size: .78rem; color: var(--ink-soft); }
+.todays-cookie { margin: 2px 0 0; font-size: .85rem; color: var(--ink-soft); }
+.wallet { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #fff, #fdf1d6); border: 2px solid var(--gold); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; }
+.wallet-ico { font-size: 2rem; }
+.wallet b { display: block; font-size: 1.6rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.wallet small { color: var(--ink-soft); font-size: .8rem; }
+.wallet.bump { animation: bump .3s; }
+@keyframes bump { 40% { transform: scale(1.04); } }
+.left-mobile { display: none; }
+.spent { color: var(--green) !important; }
+
+/* cookie art animations */
+.cookie-art.animated .cookie-body { animation: idle 3.2s ease-in-out infinite; transform-origin: 100px 110px; }
+@keyframes idle { 0%,100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-3px); } }
+.cookie-art .blink { animation: blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.cookie-art.animated .tw { animation: tw 1.8s ease-in-out infinite alternate; }
+@keyframes tw { to { opacity: .35; } }
+.cookie-art.animated .spin { animation: spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cookie-art.animated .march { animation: march 2s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -28; } }
+.cookie-art.animated .swing { animation: swing 2.4s ease-in-out infinite; }
+@keyframes swing { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.big-cookie.crunch .cookie-body { animation: chomp .18s; }
+@keyframes chomp { 40% { transform: scale(.93) rotate(-4deg); } }
+.crumb { position: absolute; width: 7px; height: 7px; border-radius: 40%; pointer-events: none; animation: crumb .7s ease-out forwards; }
+@keyframes crumb { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
+.c-art { display: block; }
+.bar-label .cookie-art, .chart-tip .cookie-art, .res-table .cookie-art { vertical-align: middle; flex: none; }
+.c-art svg { width: 58px; height: 58px; }
+
+/* ---- phone: cookie pinned to the top, shop scrolls underneath ---- */
+@media (max-width: 759px) {
+  .game-main {
+    position: sticky; top: 0; z-index: 5; padding: 10px 12px; outline-offset: -6px;
+    display: grid; grid-template-columns: 46% 1fr; grid-template-areas: "cookie stats" "ticker ticker" "actions actions"; column-gap: 10px; align-items: center;
+  }
+  .big-cookie-wrap { grid-area: cookie; padding: 0; }
+  .big-cookie { width: 100%; }
+  .cookie-count { display: none; }
+  .pct-line { font-size: .8rem; margin-top: 2px; }
+  .todays-cookie { display: none; }
+  .game-main .stats-col { grid-area: stats; }
+  .game-top { grid-template-columns: 1fr; gap: 4px; text-align: left; }
+  .game-top div { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 8px; }
+  .game-top .lbl { display: inline; font-size: .66rem; }
+  .game-top b { font-size: .98rem; }
+  .left-mobile { display: flex !important; }
+  .day-bar { margin: 6px 0 2px; }
+  .g-title { font-size: 1.1rem; margin: 2px 0 0; }
+  .ticker { grid-area: ticker; margin: 8px 0 0; font-size: .78rem; min-height: 0; padding: 6px 10px; }
+  .game-actions { grid-area: actions; margin-top: 6px; gap: 8px; }
+  .save-note { display: none; }
+  .btn-small { padding: 6px 14px; font-size: .82rem; }
+  .shop-list { max-height: none; overflow: visible; }
+  .wallet { padding: 6px 12px; }
+  .wallet b { font-size: 1.2rem; }
+}
 .players { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow-y: auto; }
 .players li { background: #fff; border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; }
 .players li.me { outline: 2px solid var(--gold); }
@@ -320,11 +383,19 @@ table.res-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .tile { grid-template-columns: 1fr; text-align: center; justify-items: center; }
   .tile-ico { grid-row: auto; }
   .card { padding: 26px 28px; }
-  .game-layout { grid-template-columns: 1fr 300px; align-items: start; }
-  .game-side { position: sticky; top: 16px; }
   .santa-stage { flex-direction: row; align-items: flex-end; justify-content: center; gap: 30px; min-height: 420px; }
   .bar-row { grid-template-columns: 240px 1fr; gap: 10px; }
   .bar-track { padding-left: 0; }
+}
+@media (min-width: 760px) {
+  .game-layout { grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.1fr); grid-template-areas: "shop main" "side side"; }
+  .game-main { position: sticky; top: 12px; text-align: center; }
+  .shop-list { max-height: calc(100vh - 230px); }
+}
+@media (min-width: 1100px) {
+  main:has(#page-game:not([hidden])) { max-width: 1400px; }
+  .game-layout { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.15fr) 270px; grid-template-areas: "shop main side"; }
+  .game-side { position: sticky; top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

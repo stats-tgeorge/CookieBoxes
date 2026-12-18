@@ -18,6 +18,7 @@ Open `js/config.js` and edit:
 
 - `year` – bump this each season (old years stay viewable on the Results page)
 - `cookies` – this year's menu. Give each one a unique `id` and **don't change ids after voting starts**
+- `art` – which cookie drawing to use (the list of choices is in `config.js`; leave it out and the site guesses from the name)
 - `baker`, `siteTitle` – your name and the site title
 
 ## 2. Connect the Google Sheet (about 5 minutes, once)
@@ -70,6 +71,7 @@ Any free QR generator works (or Chrome: ⋮ menu → Cast, save and share → Cr
 index.html          the page (all five sections)
 css/style.css       the Christmas look
 js/config.js        ← your settings and cookie menu
+js/cookie-art.js    the cookie drawings
 js/api.js           talks to the Google Sheet (or demo storage)
 js/app.js           navigation + snow
 js/vote.js          top-3 picker
